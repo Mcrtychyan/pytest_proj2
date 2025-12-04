@@ -8,11 +8,12 @@ def get(array, index, default=None):
     :param default: значение по-умолчанию.
     :return: значение по индексу или значение по-умолчанию.
     """
-
-    if 0 <= index < len(array):
+    try:
+        if index < 0:
+            raise IndexError
         return array[index]
-    return default
-
+    except (IndexError, TypeError):
+        return default
 
 def my_slice(coll, start=None, end=None):
     """
@@ -31,13 +32,22 @@ def my_slice(coll, start=None, end=None):
         return []
 
     if start is None:
-        normalized_start = 0
-    else:
-        normalized_start = start
+        start = 0
+    elif start < 0:
+        start = length + start
+        if start < 0:
+            start = 0
 
-    if end is None or end > length:
-        normalized_end = length
-    else:
-        normalized_end = end
+    if end is None:
+        end = length
+    elif end < 0:
+        end = length + end
+        if end < 0:
+            end = 0
+    elif end > length:
+        end = length
 
-    return coll[normalized_start:normalized_end]
+    if start >= end or start >= length:
+        return []
+
+    return coll[start:end]
